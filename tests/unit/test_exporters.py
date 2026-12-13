@@ -21,6 +21,12 @@ def test_import_menu_from_csv_success(tmp_path: Path) -> None:
     assert dishes[1].price == pytest.approx(45.0)
 
 
+def test_import_menu_missing_file_raises_file_not_found(tmp_path: Path) -> None:
+    missing_file = tmp_path / "does_not_exist.csv"
+    with pytest.raises(FileNotFoundError):
+        import_menu_from_csv(missing_file)
+
+
 def test_import_menu_malformed_record_raises_custom_exception(tmp_path: Path) -> None:
     csv_file = tmp_path / "bad_menu.csv"
     csv_file.write_text(
@@ -33,6 +39,7 @@ def test_import_menu_malformed_record_raises_custom_exception(tmp_path: Path) ->
         import_menu_from_csv(csv_file)
 
     assert exc_info.value.field == "row"
+    assert exc_info.value.line == 2
 
 
 def test_export_order_to_json(tmp_path: Path, sample_order: Order) -> None:

@@ -12,6 +12,9 @@ class OrderRepository(Protocol):
     def list_all(self) -> list[Order]:
         ...
 
+    def delete(self, order_id: int) -> bool:
+        ...
+
 
 class InMemoryOrderRepository:
     def __init__(self) -> None:
@@ -25,3 +28,6 @@ class InMemoryOrderRepository:
 
     def list_all(self) -> list[Order]:
         return list(self._orders.values())
+
+    def delete(self, order_id: int) -> bool:
+        return self._orders.pop(order_id, None) is not None

@@ -1,3 +1,4 @@
+from collections.abc import Iterator
 import pytest
 from restaurant.models import Dish, Order
 from restaurant.repositories import InMemoryOrderRepository
@@ -41,5 +42,8 @@ def sample_order(soup_dish: Dish, steak_dish: Dish) -> Order:
 
 
 @pytest.fixture
-def fake_repository() -> InMemoryOrderRepository:
-    return InMemoryOrderRepository()
+def fake_repository() -> Iterator[InMemoryOrderRepository]:
+    repo = InMemoryOrderRepository()
+    yield repo
+    for order in list(repo.list_all()):
+        repo.delete(order.order_id)

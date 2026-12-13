@@ -6,18 +6,26 @@ from restaurant.models import Dish, Order
 
 
 def import_menu_from_csv(csv_path: Path) -> list[Dish]:
-    if not csv_path.exists():
-        raise FileNotFoundError(f"CSV file not found: {csv_path}")
+    path = Path(csv_path)
+    if not path.exists():
+        raise FileNotFoundError(f"CSV file not found: {path}")
 
     dishes: list[Dish] = []
-    with csv_path.open("r", encoding="utf-8", newline="") as file:
+    with path.open("r", encoding="utf-8", newline="") as file:
         reader = csv.DictReader(file)
         required_fields = {"dish_id", "name", "price"}
         if not reader.fieldnames or not required_fields.issubset(set(reader.fieldnames)):
-            raise MalformedRecordError("CSV header is missing required columns", field="header")
+            raise MalformedRecordError(
+                "CSV header is missing required columns",
+                field="header",
+                line=1,
+            )
 
         for row_num, row in enumerate(reader, start=2):
             try:
+                if row is None or any(key is None for key in row):
+                    raise ValueError("Row contains extra unmapped columns")
+
                 dish_id_raw = (row.get("dish_id") or "").strip()
                 name_raw = (row.get("name") or "").strip()
                 price_raw = (row.get("price") or "").strip()
@@ -40,12 +48,14 @@ def import_menu_from_csv(csv_path: Path) -> list[Dish]:
                 raise MalformedRecordError(
                     f"Malformed record at line {row_num}: {exc}",
                     field="row",
+                    line=row_num,
                 ) from exc
 
     return dishes
 
 
-def export_order_to_json(order: Order, output_path: Path) -> None:
+def export_order_to_json(order: Order, output_path: Path) -> Path:
+    path = Path(output_path)
     payload = {
         "order_id": order.order_id,
         "status": order.status,
@@ -62,7 +72,8 @@ def export_order_to_json(order: Order, output_path: Path) -> None:
             for item in order.items
         ],
     }
-    output_path.write_text(
+    path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    return path

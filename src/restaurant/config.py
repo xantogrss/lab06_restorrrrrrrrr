@@ -1,4 +1,5 @@
 import os
+from restaurant.exceptions import InvalidCategoryError
 
 DEFAULT_CATEGORIES: tuple[str, ...] = (
     "appetizer",
@@ -17,8 +18,10 @@ def get_allowed_categories() -> list[str]:
 
 
 def validate_category(category: str) -> str:
+    if not isinstance(category, str) or not category.strip():
+        raise InvalidCategoryError("Category must be a non-empty string")
     normalized = category.strip().lower()
     allowed = get_allowed_categories()
     if normalized not in allowed:
-        raise ValueError(f"Category '{category}' is not allowed")
+        raise InvalidCategoryError(f"Category '{category}' is not allowed")
     return normalized

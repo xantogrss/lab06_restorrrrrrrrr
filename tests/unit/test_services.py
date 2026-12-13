@@ -1,6 +1,6 @@
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 import pytest
-from restaurant.exceptions import PaymentProcessingError
+from restaurant.exceptions import EmptyOrderError, PaymentProcessingError
 from restaurant.models import Order
 from restaurant.services import (
     DeliveryDispatchService,
@@ -16,7 +16,7 @@ def test_process_order_success_and_interactions(
 ) -> None:
     payment = Mock(spec=PaymentService)
     payment.charge.return_value = "TX-777"
-    notifier = Mock(spec=KitchenNotifier)
+    notifier = MagicMock(spec=KitchenNotifier)
 
     service = OrderProcessingService(
         repository=fake_repository,
@@ -54,12 +54,12 @@ def test_process_order_payment_failure_side_effect_does_not_notify(
     notifier.notify_new_order.assert_not_called()
 
 
-def test_process_empty_order_raises_value_error(fake_repository) -> None:
+def test_process_empty_order_raises_empty_order_error(fake_repository) -> None:
     payment = Mock(spec=PaymentService)
     notifier = Mock(spec=KitchenNotifier)
     service = OrderProcessingService(fake_repository, payment, notifier)
 
-    with pytest.raises(ValueError, match="empty"):
+    with pytest.raises(EmptyOrderError, match="empty"):
         service.process_order(Order(order_id=999))
 
     payment.charge.assert_not_called()
