@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock, MagicMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock, create_autospec
 import pytest
 from restaurant.exceptions import EmptyOrderError, PaymentProcessingError
 from restaurant.models import Order
@@ -14,7 +14,7 @@ def test_process_order_success_and_interactions(
     sample_order: Order,
     fake_repository,
 ) -> None:
-    payment = Mock(spec=PaymentService)
+    payment = create_autospec(PaymentService, instance=True)
     payment.charge.return_value = "TX-777"
     notifier = MagicMock(spec=KitchenNotifier)
 
