@@ -42,7 +42,7 @@ def test_create_empty_order_add_and_remove_dishes(soup_dish: Dish, steak_dish: D
     assert order.total == pytest.approx(0.0)
     assert order.most_expensive_dish() is None
 
-    order.add_dish(soup_dish, quantity=1)
+    order.add_item(OrderItem(dish=soup_dish, quantity=1))
     order.add_dish(soup_dish, quantity=2)
     order.add_dish(steak_dish, quantity=1)
 

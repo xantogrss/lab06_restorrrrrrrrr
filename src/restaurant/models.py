@@ -60,6 +60,11 @@ class Order:
         if self.status not in ALLOWED_ORDER_STATUSES:
             raise ValueError(f"Invalid order status: {self.status}")
 
+    def add_item(self, item: OrderItem) -> None:
+        if not isinstance(item, OrderItem):
+            raise ValueError("item must be an OrderItem instance")
+        self.add_dish(item.dish, quantity=item.quantity)
+
     def add_dish(self, dish: Dish, quantity: int = 1) -> None:
         if not isinstance(dish, Dish):
             raise ValueError("dish must be a Dish instance")
